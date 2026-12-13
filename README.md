@@ -7,7 +7,7 @@ ToneLens reads text such as *"Product accha hai but delivery bahut late thi"* an
 
 **Live app:** https://tonelens.dileepmali.me
 
----
+--- 
 
 ## Features
 
