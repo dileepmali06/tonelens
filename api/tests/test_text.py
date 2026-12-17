@@ -9,7 +9,7 @@ from aspects import (
     overall_from_words,
     split_clauses,
 )
-from langid import code_mixing_index, language_switches, tag_languages
+from langid import code_mixing_index, language_switches, strip_edges, tag_languages
 from lexicon import lexicon_score, squash
 from preprocess import clean_text
 
@@ -167,3 +167,15 @@ def test_language_switches_ignore_other():
 
 def test_tag_languages_without_a_model():
     assert tag_languages(None, "kuch bhi") == []
+
+
+@pytest.mark.parametrize(
+    ("word", "core"),
+    [("thi.", "thi"), ("(creaking)", "creaking"), ("10/10", "10/10"), ("😍", ""), ("अच्छा।", "अच्छा"), ("हैं,", "हैं")],
+)
+def test_strip_edges(word, core):
+    assert strip_edges(word) == core
+
+
+def test_strip_edges_is_fast_on_long_punctuation():
+    assert strip_edges("!" * 50_000 + "a" + "!" * 50_000) == "a"

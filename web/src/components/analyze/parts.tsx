@@ -224,8 +224,15 @@ export function mixLabel(cmi: number): string {
   return "Highly mixed";
 }
 
+const WORD_CHAR = /[\p{L}\p{M}\p{N}]/u;
+
 function chipWord(word: string): string {
-  return word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "") || word;
+  const chars = Array.from(word);
+  let start = 0;
+  let end = chars.length;
+  while (start < end && !WORD_CHAR.test(chars[start])) start += 1;
+  while (end > start && !WORD_CHAR.test(chars[end - 1])) end -= 1;
+  return chars.slice(start, end).join("") || word;
 }
 
 export function LanguageChips({ languages }: { languages: WordLanguage[] }) {

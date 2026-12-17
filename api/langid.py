@@ -1,5 +1,6 @@
 import logging
 import re
+import unicodedata
 from itertools import pairwise
 from pathlib import Path
 
@@ -9,7 +10,19 @@ log = logging.getLogger("tonelens")
 
 MODEL_PATH = Path(__file__).parent / "models" / "langid_model.joblib"
 HAS_LETTER = re.compile(r"[^\W\d_]")
-EDGE_PUNCT = re.compile(r"^[^\w]+|[^\w]+$")
+
+
+def _is_word_char(char: str) -> bool:
+    return char.isalnum() or char == "_" or unicodedata.category(char).startswith("M")
+
+
+def strip_edges(word: str) -> str:
+    start, end = 0, len(word)
+    while start < end and not _is_word_char(word[start]):
+        start += 1
+    while end > start and not _is_word_char(word[end - 1]):
+        end -= 1
+    return word[start:end]
 
 
 def load_langid():
@@ -23,7 +36,7 @@ def tag_languages(model, text: str) -> list[dict]:
     words = text.split()
     if model is None or not words:
         return []
-    core = [EDGE_PUNCT.sub("", w) for w in words]
+    core = [strip_edges(w) for w in words]
     to_predict = [i for i, c in enumerate(core) if HAS_LETTER.search(c) and not c.lower().startswith("http")]
     tags = ["other"] * len(words)
     if to_predict:

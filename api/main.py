@@ -46,8 +46,10 @@ async def lifespan(_app: FastAPI):
     state.update(tokenizer=tokenizer, model=model, labels=LABELS, langid=load_langid())
     predict_proba(["warm up karo yaar", "pehli request tez honi chahiye"])
     log.info("Model %s loaded and warmed up in %.1f s", MODEL_ID, time.perf_counter() - started)
-    yield
-    state.clear()
+    try:
+        yield
+    finally:
+        state.clear()
 
 
 app = FastAPI(title="ToneLens API", version="2.0.0", lifespan=lifespan)

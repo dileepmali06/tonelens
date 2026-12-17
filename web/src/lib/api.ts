@@ -1,7 +1,13 @@
-export const API_URL = (
+function withoutTrailingSlash(url: string): string {
+  let end = url.length;
+  while (end > 0 && url[end - 1] === "/") end -= 1;
+  return url.slice(0, end);
+}
+
+export const API_URL = withoutTrailingSlash(
   process.env.NEXT_PUBLIC_API_URL ??
-  "https://tonelens-api-dileep.azurewebsites.net"
-).replace(/\/+$/, "");
+    "https://tonelens-api-dileep.azurewebsites.net",
+);
 
 export const MAX_TEXT_CHARS = 1000;
 export const MAX_BATCH_TEXTS = 200;
