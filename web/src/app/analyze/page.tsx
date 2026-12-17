@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "Analyze Hinglish Text",
   description:
     "Type, speak or upload Hinglish text and get its sentiment with the words behind the decision.",
-};
+}; 
 
 export default function AnalyzePage() {
   return (
