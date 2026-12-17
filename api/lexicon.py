@@ -201,6 +201,13 @@ _NONE_BETTER = re.compile(
 )
 
 
+def _negated_before(tokens: list[str], i: int) -> bool:
+    j = i - 1
+    while j >= 0 and i - j <= 3 and (tokens[j] in INTENSIFIERS or tokens[j] in _FILLERS):
+        j -= 1
+    return j >= 0 and i - j <= 3 and tokens[j] in NEGATORS
+
+
 def lexicon_score(text: str) -> tuple[float, list[dict]]:
     text = re.sub(r"(?<=[a-z])-(?=[a-z])", " ", text, flags=re.IGNORECASE)
     score = 0.0
@@ -221,6 +228,9 @@ def lexicon_score(text: str) -> tuple[float, list[dict]]:
                 weight = PHRASES[phrase]
                 if _before(tokens, i) in INTENSIFIERS:
                     weight *= 1.5
+                after = [k for k in range(i + size, min(i + size + 2, len(tokens))) if not used[k]]
+                if _negated_before(tokens, i) or any(tokens[k] in NEGATORS for k in after):
+                    weight *= -0.8
                 score += weight
                 cues.append({"word": phrase, "effect": "positive" if weight > 0 else "negative"})
                 for j in range(i, i + size):

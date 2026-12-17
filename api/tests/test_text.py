@@ -55,6 +55,8 @@ def test_clean_text_rejects_non_strings():
         ("Quality bilkul low-grade hai", -1),
         ("Storage space bhi kaafi bada hai", 1),
         ("maine bohot badi galti ki", -1),
+        ("not very good quality", -1),
+        ("delivery time par nahi aayi", -1),
     ],
 )
 def test_lexicon_sign(text, sign):
@@ -89,8 +91,10 @@ def test_par_does_not_split():
     assert len(split_clauses("phone table par rakha tha")) == 1
 
 
-def test_split_caps_the_number_of_parts():
-    assert len(split_clauses(", ".join(["ek do teen"] * 20))) == 8
+def test_split_caps_the_number_of_parts_without_losing_text():
+    parts = split_clauses(", ".join([f"hissa number {i}" for i in range(20)]))
+    assert len(parts) == 8
+    assert parts[-1].endswith("hissa number 19")
 
 
 @pytest.mark.parametrize(

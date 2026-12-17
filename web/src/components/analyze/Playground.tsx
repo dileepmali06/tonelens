@@ -180,7 +180,13 @@ export function Playground() {
       return data;
     } catch (err) {
       clearInterval(ticker);
-      if (err instanceof DOMException && err.name === "AbortError") return null;
+      if (err instanceof DOMException && err.name === "AbortError") {
+        update(id, {
+          status: "error",
+          error: "Stopped before an answer came back.",
+        });
+        return null;
+      }
       update(id, {
         status: "error",
         error:
@@ -244,20 +250,33 @@ export function Playground() {
       return fail("Please upload a .csv file.");
     if (file.size > MAX_FILE_BYTES)
       return fail("The file is larger than 1 MB.");
-    const { texts, error } = readTextColumn(await file.text());
-    if (error) return fail(error);
 
-    const note =
-      texts.length > MAX_BATCH_TEXTS
-        ? `Only the first ${MAX_BATCH_TEXTS} rows are analyzed.`
-        : undefined;
-    const rows = texts.slice(0, MAX_BATCH_TEXTS);
     setTurns((list) =>
-      [
-        ...list,
-        { ...base, texts: rows, note, status: "thinking" } as Turn,
-      ].slice(-MAX_TURNS),
+      [...list, { ...base, texts: [], status: "thinking" } as Turn].slice(
+        -MAX_TURNS,
+      ),
     );
+    let content: string;
+    try {
+      content = await file.text();
+    } catch {
+      update(id, { status: "error", error: "The file could not be read." });
+      return;
+    }
+    const { texts, error } = readTextColumn(content);
+    if (error) {
+      update(id, { status: "error", error });
+      return;
+    }
+
+    const rows = texts.slice(0, MAX_BATCH_TEXTS);
+    update(id, {
+      texts: rows,
+      note:
+        texts.length > MAX_BATCH_TEXTS
+          ? `Only the first ${MAX_BATCH_TEXTS} rows are analyzed.`
+          : undefined,
+    });
     const result = await think(id, fileSteps(rows.length).length, (signal) =>
       analyzeBatch(rows, signal),
     );

@@ -45,7 +45,9 @@ def split_clauses(text: str) -> list[str]:
     if len(parts) > 1 and len(parts[0].split()) < MIN_WORDS:
         parts[1] = f"{parts[0]} {parts[1]}"
         parts.pop(0)
-    return parts[:MAX_PARTS]
+    if len(parts) > MAX_PARTS:
+        parts[MAX_PARTS - 1 :] = [" ".join(parts[MAX_PARTS - 1 :])]
+    return parts
 
 
 def detect_aspect(part: str) -> str:
