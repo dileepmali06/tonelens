@@ -33,15 +33,20 @@ const STEPS: {
     y: 64,
   },
   {
-    title: "Split Into Pieces",
-    text: "The text is cut into pieces the MuRIL model knows.",
-    chip: "mast · thi · emo",
+    title: "Tag Each Word",
+    text: "Every word is marked Hindi or English to see how mixed the text is.",
+    chip: (
+      <>
+        mast <span className="text-brand-700">HI</span> · movie{" "}
+        <span className="text-mint-700">EN</span>
+      </>
+    ),
     x: 30,
     y: 52,
   },
   {
-    title: "Read the Sentence",
-    text: "The model reads it all in context and picks a mood.",
+    title: "Read the Review",
+    text: "MuRIL reads the whole review, then each part on its own, and picks a mood.",
     chip: <span className="text-positive">Positive ✓</span>,
     x: 54,
     y: 36,
@@ -77,7 +82,7 @@ export function Pipeline() {
     <SectionHeading
       className="mb-0 md:mb-0"
       eyebrow="How It Works"
-      title="Four Steps, About Two Seconds"
+      title="From Your Words to a Mood, in Four Steps"
       description="This is what happens to your review the moment you press Analyze."
     />
   );

@@ -1,7 +1,8 @@
 export const LINKS = {
   github: "https://github.com/dileepmali06/tonelens",
   model:
-    "https://huggingface.co/dileepmali06/tonelens-muril-hinglish-sentiment",
+    "https://huggingface.co/dileepmali06/tonelens-muril-hinglish-sentiment-v2",
+  reviewTestSet: "https://huggingface.co/datasets/ai4bharat/IndicSentiment",
   dataset: "https://zenodo.org/records/3974927",
   linkedin: "https://www.linkedin.com/in/dileep-mali",
   apiDocs: "https://tonelens-api-dileep.azurewebsites.net/docs",
@@ -35,11 +36,37 @@ export const MODEL_SCORES = [
   { name: "Naive Bayes", score: 65.97, best: false },
 ] as const;
 
+export const V2_OVERALL = { v1: 46.3, v2: 73.1, tests: 9616, training: 42297 };
+
+export const V2_RESULTS = [
+  {
+    name: "Unseen Hinglish reviews",
+    source: "IndicSentiment",
+    v1: 20.5,
+    v2: 77.4,
+  },
+  {
+    name: "Unseen English reviews",
+    source: "IndicSentiment",
+    v1: 35.9,
+    v2: 71.4,
+  },
+  {
+    name: "Hinglish product reviews",
+    source: "IITP, in Roman letters",
+    v1: 44.8,
+    v2: 79.1,
+  },
+  { name: "Hindi product reviews", source: "IITP", v1: 55.3, v2: 80.1 },
+  { name: "English product reviews", source: "Amazon", v1: 46.3, v2: 68.8 },
+  { name: "Hinglish tweets", source: "SentiMix", v1: 68.6, v2: 69.0 },
+] as const;
+
 export const USE_CASES = [
   {
     tag: "E-commerce",
     title: "Product Reviews",
-    text: "Find unhappy buyers among thousands of reviews and spot products with rising complaints.",
+    text: "Find unhappy buyers among thousands of reviews and see what they complain about: product, delivery or price.",
     example: "Packing achhi thi aur product bhi original nikla",
     mood: "positive",
   },
@@ -87,22 +114,30 @@ export const FAQS = [
   },
   {
     q: "Which AI model does ToneLens use?",
-    a: "A fine-tuned version of Google's MuRIL (Multilingual Representations for Indian Languages). It was trained on 14,000 Hinglish tweets from the SentiMix corpus and was the best of six models compared, with 70.81% macro-F1.",
+    a: "A fine-tuned version of Google's MuRIL (Multilingual Representations for Indian Languages). It first beat five other models on 14,000 Hinglish tweets. The current version was then trained on 42,297 texts: tweets, Amazon reviews, and Hindi product and movie reviews with copies in Roman letters.",
   },
   {
     q: "How accurate is it?",
-    a: "About 70% on 3,000 unseen test tweets. It works best on everyday social media style text. Sarcasm and mixed feelings are the hardest cases, so ToneLens warns you when its confidence is low.",
+    a: "73.1% across 9,616 test texts from six kinds of reviews and tweets, up from 46.3% for the tweets-only model. On Hinglish reviews it never saw during training it gets 77.4% right. Sarcasm is still the hardest case, so ToneLens tells you when it is not sure.",
+  },
+  {
+    q: "What if a review praises one thing and complains about another?",
+    a: 'ToneLens splits the review at words like "but" and "lekin" and gives each part its own mood and topic, such as Product: positive, Delivery: negative. If most parts clearly point one way, the overall answer follows them.',
+  },
+  {
+    q: "Does it understand Hindi script and English too?",
+    a: "Yes. It reads Hinglish in Roman letters, Hindi in Devanagari and plain English. It also marks every word as Hindi or English and shows how mixed the text is with the Code-Mixing Index.",
   },
   {
     q: "Can I speak instead of typing?",
-    a: "Yes. Press the microphone and speak in Hinglish. Voice typing uses your browser's speech recognition and works best in Chrome and Edge. It is set to English (India) so Hindi words come out in Roman letters, which is what the model understands.",
+    a: "Yes. Press the microphone and speak in Hinglish. Voice typing uses your browser's speech recognition and works best in Chrome and Edge. It is set to English (India) so Hindi words come out in Roman letters, which is what the model understands best.",
   },
   {
     q: "Does it store the text I enter?",
-    a: "No. The text is analyzed in memory to produce the result and is not saved or used for training.",
+    a: "No. The text is analyzed in memory to produce the result and is not saved or used for training. Your chat history stays only in your own browser.",
   },
   {
     q: "Can I use it in my own app?",
-    a: "Yes. The model is public on Hugging Face and the ToneLens API accepts a JSON request with your text and returns the sentiment, confidence and word scores.",
+    a: "Yes. The model is public on Hugging Face and the ToneLens API takes a JSON request with your text and returns the mood, confidence, word scores, the mood of each part and the language of each word.",
   },
 ] as const;

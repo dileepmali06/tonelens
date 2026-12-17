@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { Assemble, AssembleItem, Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { MODEL_SCORES } from "@/lib/site";
+import { MODEL_SCORES, V2_OVERALL, V2_RESULTS } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 type Family = "classic" | "deep" | "transformer";
@@ -34,19 +34,19 @@ const MODELS = [...MODEL_SCORES].sort((a, b) => a.score - b.score);
 
 const STATS = [
   {
-    value: "70.37%",
+    value: `${V2_OVERALL.v2}%`,
     label: "Accuracy",
-    text: "on 3,000 tweets it had never seen",
+    text: `on ${V2_OVERALL.tests.toLocaleString("en-IN")} test texts, up from ${V2_OVERALL.v1}%`,
   },
   {
-    value: "+2.1",
-    label: "Points Over mBERT",
-    text: "MuRIL also learned Indian languages typed in English letters",
+    value: "77.4%",
+    label: "On Reviews It Never Saw",
+    text: "Hinglish product reviews kept out of training",
   },
   {
-    value: "~2.5 s",
-    label: "Per Analysis",
-    text: "with word explanations, on a normal cloud CPU",
+    value: V2_OVERALL.training.toLocaleString("en-IN"),
+    label: "Training Texts",
+    text: "tweets, Amazon reviews and Hindi reviews",
   },
 ];
 
@@ -56,18 +56,21 @@ export function Results() {
   return (
     <Section id="results">
       <SectionHeading
-        eyebrow="Why MuRIL"
-        title="We Tested Six Models. MuRIL Won."
-        description="All six learned from the same 14,000 tweets and were tested on the same 3,000. The scores are close, so here they are up close."
+        eyebrow="Results"
+        title="Six Models Tested. Then the Winner Learned Reviews."
+        description="First, six models learned from the same 14,000 tweets and MuRIL came out on top. Tweets alone were not enough for shopping reviews, so MuRIL was trained again on reviews too."
       />
 
       <Reveal>
         <div className="rounded-(--radius-card) border border-line bg-white p-5 shadow-glass sm:p-7">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h3 className="font-semibold text-ink">Macro-F1 Score</h3>
+              <h3 className="font-semibold text-ink">
+                Step 1: Picking the Model
+              </h3>
               <p className="text-sm text-muted">
-                Higher is better. SentiMix test set, SemEval-2020 Task 9.
+                Macro-F1, higher is better. SentiMix test set, SemEval-2020 Task
+                9.
               </p>
             </div>
             <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
@@ -86,6 +89,10 @@ export function Results() {
           <ZoomedScale />
           <VerticalScale />
         </div>
+      </Reveal>
+
+      <Reveal>
+        <ReviewGains />
       </Reveal>
 
       <Assemble className="mt-4 grid overflow-hidden rounded-(--radius-card) border border-line bg-white md:grid-cols-3">
@@ -107,6 +114,98 @@ export function Results() {
         ))}
       </Assemble>
     </Section>
+  );
+}
+
+function ReviewGains() {
+  return (
+    <div className="mt-4 rounded-(--radius-card) border border-line bg-white p-5 shadow-glass sm:p-7">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h3 className="font-semibold text-ink">
+            Step 2: Teaching It Reviews
+          </h3>
+          <p className="text-sm text-muted">
+            Accuracy on each test set, before and after training on reviews.
+          </p>
+        </div>
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+          <li className="flex items-center gap-1.5">
+            <span
+              className="size-2.5 rounded-full bg-ink/25"
+              aria-hidden="true"
+            />
+            Tweets only (v1)
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span
+              className="size-2.5 rounded-full bg-brand-600"
+              aria-hidden="true"
+            />
+            Tweets and reviews (v2)
+          </li>
+        </ul>
+      </div>
+
+      <ul className="mt-6 grid gap-x-10 gap-y-5 lg:grid-cols-2">
+        {V2_RESULTS.map((row, i) => (
+          <li
+            key={row.name}
+            className="grid gap-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:items-center sm:gap-4"
+          >
+            <div className="min-w-0">
+              <p className="font-medium text-ink">{row.name}</p>
+              <p className="text-sm text-muted">{row.source}</p>
+            </div>
+            <div className="grid gap-1.5">
+              <GainBar value={row.v1} index={i} muted />
+              <GainBar value={row.v2} index={i} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function GainBar({
+  value,
+  index,
+  muted = false,
+}: {
+  value: number;
+  index: number;
+  muted?: boolean;
+}) {
+  const reduce = useReducedMotion();
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_3.25rem] items-center gap-3">
+      <span className="h-2 overflow-hidden rounded-full bg-gray-100">
+        <motion.span
+          className={cn(
+            "block h-full rounded-full",
+            muted ? "bg-ink/25" : "bg-brand-600",
+          )}
+          initial={reduce ? false : { width: 0 }}
+          whileInView={{ width: `${value}%` }}
+          viewport={{ once: false, amount: 0.6 }}
+          transition={{
+            duration: 0.9,
+            delay: 0.2 + index * 0.08 + (muted ? 0 : 0.15),
+            ease: EASE,
+          }}
+          style={reduce ? { width: `${value}%` } : undefined}
+        />
+      </span>
+      <span
+        className={cn(
+          "text-right text-sm tabular-nums",
+          muted ? "text-muted" : "font-semibold text-ink",
+        )}
+      >
+        {value.toFixed(1)}%
+      </span>
+    </div>
   );
 }
 

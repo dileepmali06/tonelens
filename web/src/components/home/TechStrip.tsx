@@ -29,7 +29,13 @@ const STAGES: Record<Stage, { label: string; tile: string; dot: string }> = {
 const TECH: { name: string; role: string; icon: LucideIcon; stage: Stage }[] = [
   {
     name: "SemEval-2020 SentiMix",
-    role: "Hinglish Dataset",
+    role: "Hinglish Tweets",
+    icon: Database,
+    stage: "data",
+  },
+  {
+    name: "Amazon and IITP Reviews",
+    role: "Review Datasets",
     icon: Database,
     stage: "data",
   },

@@ -3,9 +3,11 @@
 import {
   Code2,
   FileSpreadsheet,
+  Languages,
   type LucideIcon,
   Mic,
   ScanSearch,
+  SplitSquareHorizontal,
   TriangleAlert,
 } from "lucide-react";
 import { motion, useInView, useReducedMotion } from "motion/react";
@@ -26,7 +28,7 @@ export function Bento() {
       <SectionHeading
         eyebrow="Features"
         title="Not Just Positive or Negative"
-        description="Paste a review, say it out loud or upload a whole sheet. ToneLens tells you the mood, how sure it is and which words gave it away."
+        description="Paste a review, say it out loud or upload a whole sheet. ToneLens tells you the mood, what each part of the review is about and which words gave it away."
       />
 
       <Assemble className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
@@ -41,6 +43,22 @@ export function Bento() {
         </FeatureCard>
         <FeatureCard
           index={1}
+          icon={SplitSquareHorizontal}
+          title="Reads Part by Part"
+          text="One review can praise the product and slam the delivery. Each part gets its own mood and topic."
+        >
+          <PartsVisual />
+        </FeatureCard>
+        <FeatureCard
+          index={2}
+          icon={Languages}
+          title="Hindi or English, Word by Word"
+          text="Every word is tagged Hindi or English, with a score for how mixed the sentence is."
+        >
+          <LanguageVisual />
+        </FeatureCard>
+        <FeatureCard
+          index={3}
           icon={Mic}
           title="Speak or Type"
           text="Tap the mic and talk the way you text. It writes it down for you."
@@ -48,7 +66,7 @@ export function Bento() {
           <VoiceVisual />
         </FeatureCard>
         <FeatureCard
-          index={2}
+          index={4}
           icon={FileSpreadsheet}
           title="Whole Files at Once"
           text="Drop in a CSV of up to 200 reviews and see the mood of all of them together."
@@ -56,7 +74,7 @@ export function Bento() {
           <CsvVisual />
         </FeatureCard>
         <FeatureCard
-          index={3}
+          index={5}
           icon={TriangleAlert}
           title="Tells You When It's Unsure"
           text="Sarcasm is hard. If it is less than 50% sure, it asks a person to take a look."
@@ -64,10 +82,11 @@ export function Bento() {
           <UnsureVisual />
         </FeatureCard>
         <FeatureCard
-          index={4}
+          index={6}
+          className="lg:col-span-2"
           icon={Code2}
           title="Use It in Your App"
-          text="The same model is one POST request away, so any app can use it."
+          text="Everything you see here is one POST request away, so any app can use it."
         >
           <ApiVisual />
         </FeatureCard>
@@ -292,6 +311,106 @@ function CsvVisual() {
   );
 }
 
+const PARTS: {
+  topic: string;
+  text: string;
+  cue: string;
+  mood: "Positive" | "Negative";
+}[] = [
+  {
+    topic: "Product",
+    text: "Product accha hai",
+    cue: "accha",
+    mood: "Positive",
+  },
+  {
+    topic: "Delivery",
+    text: "delivery bahut late thi",
+    cue: "bahut late",
+    mood: "Negative",
+  },
+];
+
+const MOOD_PILL = {
+  Positive: "bg-positive/10 text-positive",
+  Negative: "bg-negative/10 text-negative",
+};
+
+function PartsVisual() {
+  return (
+    <ul className="grid gap-2">
+      {PARTS.map((part, i) => (
+        <motion.li
+          key={part.topic}
+          className="flex items-center justify-between gap-3 rounded-lg border border-line bg-white px-3 py-2"
+          initial={{ opacity: 0, x: i === 0 ? -14 : 14 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={ONCE}
+          transition={{ delay: 0.3 + i * 0.15, duration: 0.45, ease: EASE }}
+        >
+          <span className="min-w-0">
+            <span className="block text-xs text-muted">{part.topic}</span>
+            <span className="block truncate text-[0.95rem] text-ink">
+              {part.text}
+            </span>
+          </span>
+          <span
+            className={cn(
+              "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium",
+              MOOD_PILL[part.mood],
+            )}
+          >
+            {part.mood}
+          </span>
+        </motion.li>
+      ))}
+    </ul>
+  );
+}
+
+const TAGGED: [string, "HI" | "EN"][] = [
+  ["Product", "EN"],
+  ["accha", "HI"],
+  ["hai", "HI"],
+  ["but", "EN"],
+  ["delivery", "EN"],
+  ["bahut", "HI"],
+  ["late", "EN"],
+  ["thi", "HI"],
+];
+
+function LanguageVisual() {
+  return (
+    <div className="grid gap-3">
+      <div className="flex flex-wrap gap-1.5">
+        {TAGGED.map(([word, lang], i) => (
+          <motion.span
+            key={word}
+            className={cn(
+              "inline-flex items-center gap-1 rounded-(--radius-chip) border px-2 py-0.5 text-[0.95rem]",
+              lang === "HI"
+                ? "border-brand-200 bg-brand-50 text-brand-800"
+                : "border-mint-400/40 bg-mint-50 text-mint-700",
+            )}
+            initial={{ opacity: 0, y: 6 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={ONCE}
+            transition={{ delay: 0.25 + i * 0.07, duration: 0.35 }}
+          >
+            {word}
+            <span className="font-mono text-[0.65rem] opacity-70">{lang}</span>
+          </motion.span>
+        ))}
+      </div>
+      <p className="text-sm text-muted">
+        Code-Mixing Index{" "}
+        <span className="font-semibold text-ink tabular-nums">50</span> · 5
+        switches
+      </p>
+    </div>
+  );
+}
+
 function UnsureVisual() {
   return (
     <div className="grid gap-3">
@@ -332,10 +451,15 @@ function ApiVisual() {
         className="overflow-x-auto rounded-lg border border-line bg-white px-3.5 py-2.5 text-ink-soft"
       >
         {`{
-  "label": `}
+  "label": "neutral",  "mixed": true,  "cmi": 50,
+  "clauses": [
+    { "aspect": "Product",  "label": `}
+        <span className="text-positive">&quot;positive&quot;</span>
+        {` },
+    { "aspect": "Delivery", "label": `}
         <span className="text-negative">&quot;negative&quot;</span>
-        {`,
-  "confidence": 0.8617
+        {` }
+  ]
 }`}
       </motion.pre>
     </div>

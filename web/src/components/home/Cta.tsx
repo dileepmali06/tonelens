@@ -26,7 +26,7 @@ export function Cta() {
           <div className="relative isolate overflow-hidden rounded-[1.75rem] bg-brand-700 shadow-(--shadow-float)">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-0 left-1/2 -z-10 size-0 scale-[0.6] lg:top-1/2 lg:right-[10%] lg:bottom-auto lg:left-auto lg:scale-[0.85]"
+              className="pointer-events-none absolute bottom-0 left-1/2 -z-10 size-0 scale-[0.6] lg:top-1/2 lg:right-0 lg:bottom-auto lg:left-auto lg:scale-[0.85]"
             >
               {RINGS.map((ring, i) => (
                 <motion.span
@@ -80,7 +80,7 @@ export function Cta() {
               </h2>
               <p className="mt-3 max-w-lg text-white/90">
                 Paste a review, a tweet or a chat message. It is free, needs no
-                sign-up and answers in about two seconds.
+                sign-up and answers in a few seconds.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <ButtonLink href="/analyze" variant="white">

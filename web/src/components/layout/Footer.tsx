@@ -8,8 +8,8 @@ import { LINKS, NAV_ITEMS } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const FACTS = [
-  { value: "70.81%", label: "Macro-F1" },
-  { value: "14,000", label: "Training tweets" },
+  { value: "73.1%", label: "Accuracy" },
+  { value: "42,297", label: "Training texts" },
   { value: "3", label: "Moods" },
 ];
 
@@ -18,6 +18,7 @@ const RESOURCES = [
   { label: "Source Code", href: LINKS.github },
   { label: "API Docs", href: LINKS.apiDocs },
   { label: "SentiMix Dataset", href: LINKS.dataset },
+  { label: "IndicSentiment Test Set", href: LINKS.reviewTestSet },
   { label: "SemEval-2020 Paper", href: LINKS.paper },
 ];
 

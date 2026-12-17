@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     template: "%s | ToneLens",
   },
   description:
-    "ToneLens reads Hinglish (Hindi-English code-mixed) text and tells you whether it is positive, negative or neutral, and which words drove the decision. Powered by a fine-tuned MuRIL model.",
+    "ToneLens reads Hinglish (Hindi-English code-mixed) reviews and tells you whether they are positive, negative or neutral, the mood of each part, the language of each word and which words drove the decision. Powered by a fine-tuned MuRIL model.",
   openGraph: {
     title: "ToneLens: Sentiment Analysis for Hinglish",
     description:

@@ -64,7 +64,7 @@ export function Hero() {
             <span className="rounded-full bg-brand-50 px-2 py-0.5 font-mono text-xs font-medium text-brand-700">
               New
             </span>
-            Live MuRIL model, now with voice typing
+            New model, now trained on product reviews
             <ChevronRight
               className="size-4 text-muted transition-transform group-hover:translate-x-0.5"
               aria-hidden="true"
@@ -93,8 +93,8 @@ export function Hero() {
           transition={{ duration: 0.7, delay: 0.35, ease: EASE }}
         >
           ToneLens reads Hindi-English reviews, comments and tweets, tells you
-          if they are positive, negative or neutral, and shows the words behind
-          every decision.
+          if they are positive, negative or neutral, which part of a review is
+          the problem, and the words behind every decision.
         </motion.p>
 
         <motion.div
