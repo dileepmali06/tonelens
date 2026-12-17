@@ -118,39 +118,3 @@ def is_mixed(clauses: list[dict]) -> bool:
     pos = sum(1 for c in clauses if c["label"] == "positive")
     neg = sum(1 for c in clauses if c["label"] == "negative")
     return min(pos, neg) >= 1 and min(pos, neg) / (pos + neg) >= MIXED_SHARE
-
-
-PARTS_MIN_SCORE = 0.25
-PARTS_AGREEMENT = 0.75
-MODEL_SURE = 0.60
-
-
-def overall_from_parts(clauses: list[dict], model_label: str, model_confidence: float) -> str | None:
-    if len(clauses) < MIN_PARTS:
-        return None
-    if model_label != "neutral" and model_confidence >= MODEL_SURE:
-        return None
-    average = sum(c["score"] for c in clauses) / len(clauses)
-    if abs(average) < PARTS_MIN_SCORE:
-        return None
-    side = "positive" if average > 0 else "negative"
-    decided = [c for c in clauses if c["label"] != "neutral"]
-    if not decided:
-        return None
-    agree = sum(1 for c in decided if c["label"] == side) / len(decided)
-    if agree < PARTS_AGREEMENT or side == model_label:
-        return None
-    return side
-
-
-WORDS_STRONG = 0.75
-
-
-def overall_from_words(text: str, model_label: str, model_polarity: float) -> tuple[str | None, list[dict]]:
-    raw, cues = lexicon_score(text)
-    if not cues or abs(squash(raw)) < WORDS_STRONG:
-        return None, []
-    label = _label(MODEL_WEIGHT * model_polarity + LEXICON_WEIGHT * squash(raw))
-    if label in ("neutral", model_label):
-        return None, []
-    return label, cues

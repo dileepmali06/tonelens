@@ -32,7 +32,6 @@ def test_root_and_health(client):
 def test_analyze_one_part(client):
     body = client.post("/analyze", json={"text": "Product bahut accha hai"}).json()
     assert body["label"] == "positive"
-    assert body["overall_source"] == "model"
     assert body["clauses"] == []
     assert len(body["words"]) == 4
     assert set(body["probabilities"]) == set(main.LABELS)
@@ -42,6 +41,22 @@ def test_analyze_mixed_review(client):
     body = client.post("/analyze", json={"text": "Product accha hai but delivery bahut late thi"}).json()
     assert [c["label"] for c in body["clauses"]] == ["positive", "negative"]
     assert body["mixed"] is True
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Product accha hai but delivery bahut late thi",
+        "Bilkul bekar quality, paisa barbaad, fitting kharab",
+        "Isse better phone is price mein nahi milega",
+        "kal meeting hai",
+    ],
+)
+def test_single_and_batch_give_the_same_label(client, text):
+    single = client.post("/analyze", json={"text": text}).json()
+    batch = client.post("/analyze/batch", json={"texts": [text]}).json()
+    assert single["label"] == batch["items"][0]["label"]
+    assert single["confidence"] == batch["items"][0]["confidence"]
 
 
 def test_analyze_without_explanation(client):

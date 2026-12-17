@@ -46,9 +46,6 @@ const DEMOS: Demo[] = [
     text: "Product accha hai but delivery bahut late thi",
     result: {
       label: "neutral",
-      model_label: "neutral",
-      overall_source: "model",
-      overall_cues: [],
       confidence: 0.724,
       probabilities: { positive: 0.231, neutral: 0.724, negative: 0.045 },
       low_confidence: false,
@@ -103,9 +100,6 @@ const DEMOS: Demo[] = [
     text: "Yaar ye movie ekdum mast thi, maza aa gaya",
     result: {
       label: "positive",
-      model_label: "positive",
-      overall_source: "model",
-      overall_cues: [],
       confidence: 0.912,
       probabilities: { positive: 0.912, neutral: 0.071, negative: 0.017 },
       low_confidence: false,
