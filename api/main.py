@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-from aspects import analyze_clauses, is_mixed, overall_from_parts, overall_from_words
+from aspects import analyze_clauses, is_mixed
 from langid import code_mixing_index, language_switches, load_langid, tag_languages
 from preprocess import clean_text
 
@@ -93,9 +93,6 @@ class ClauseSentiment(BaseModel):
 
 class AnalyzeResponse(BaseModel):
     label: Sentiment
-    model_label: Sentiment
-    overall_source: Literal["model", "parts", "words"]
-    overall_cues: list[Cue] = []
     confidence: float
     probabilities: dict[str, float]
     low_confidence: bool
@@ -194,22 +191,14 @@ def analyze(request: AnalyzeRequest):
     labels = state["labels"]
     probs = predict_proba([cleaned])[0]
     index = int(np.argmax(probs))
-    model_label = labels[index]
     polarity = float(probs[labels.index("positive")] - probs[labels.index("negative")])
 
     clauses = analyze_clauses(request.text, clean_text, predict_proba, labels, polarity)
-    from_parts = overall_from_parts(clauses, model_label, float(probs[index]))
-    from_words, word_cues = None, []
-    if not from_parts and not clauses:
-        from_words, word_cues = overall_from_words(request.text, model_label, polarity)
 
     languages = tag_languages(state.get("langid"), request.text)
     lang_tags = [item["lang"] for item in languages]
     return AnalyzeResponse(
-        label=from_parts or from_words or model_label,
-        model_label=model_label,
-        overall_source="parts" if from_parts else "words" if from_words else "model",
-        overall_cues=word_cues,
+        label=labels[index],
         confidence=round(float(probs[index]), 4),
         probabilities={name: round(float(p), 4) for name, p in zip(labels, probs, strict=True)},
         low_confidence=bool(probs[index] < LOW_CONFIDENCE),

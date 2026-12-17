@@ -187,12 +187,6 @@ export function TextDetails({ result }: { result: AnalyzeResult }) {
   const json = JSON.stringify(
     {
       label: result.label,
-      ...(result.overall_source === undefined
-        ? {}
-        : {
-            model_label: result.model_label,
-            overall_source: result.overall_source,
-          }),
       confidence: Number(result.confidence.toFixed(4)),
       probabilities: result.probabilities,
       low_confidence: result.low_confidence,
@@ -253,7 +247,7 @@ export function TextDetails({ result }: { result: AnalyzeResult }) {
                     style={{
                       background:
                         w.score >= 0
-                          ? `var(--color-${result.model_label ?? result.label})`
+                          ? `var(--color-${result.label})`
                           : "var(--color-neutral)",
                     }}
                     initial={{ width: 0 }}

@@ -418,24 +418,10 @@ export function TurnView({
 }
 
 function TextAnswer({ result }: { result: AnalyzeResult }) {
-  const modelLabel = result.model_label ?? result.label;
-  const fromParts = result.overall_source === "parts";
-  const fromWords = result.overall_source === "words";
-  const parts = result.clauses ?? [];
-  const agreeing = parts.filter((c) => c.label === result.label).length;
-  const cues = result.overall_cues ?? [];
-  const cuesAgreeing = cues.filter((c) => c.effect === result.label).length;
-
-  const ringValue =
-    fromParts && parts.length > 0
-      ? agreeing / parts.length
-      : fromWords && cues.length > 0
-        ? cuesAgreeing / cues.length
-        : result.confidence;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <div className="flex items-center gap-4">
-        <ConfidenceRing value={ringValue} label={result.label} />
+        <ConfidenceRing value={result.confidence} label={result.label} />
         <div className="min-w-0">
           <motion.span
             className={cn(
@@ -454,53 +440,12 @@ function TextAnswer({ result }: { result: AnalyzeResult }) {
             {SENTIMENT_META[result.label].title}
           </motion.span>
           <p className="mt-1 text-[0.95rem] text-muted">
-            {fromParts
-              ? `${agreeing} of ${parts.length} parts are ${SENTIMENT_META[result.label].title.toLowerCase()}, so the answer follows the parts.`
-              : fromWords
-                ? "Strong review phrases decided this one."
-                : result.mixed && result.label === "neutral"
-                  ? "Overall it reads as balanced, because it praises one thing and complains about another."
-                  : SENTIMENT_META[result.label].hint}
+            {result.mixed && result.label === "neutral"
+              ? "Overall it reads as balanced, because it praises one thing and complains about another."
+              : SENTIMENT_META[result.label].hint}
           </p>
         </div>
       </div>
-      {fromParts && (
-        <motion.p
-          className="rounded-xl bg-page px-3.5 py-2.5 text-[0.95rem] text-ink-soft"
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-        >
-          <span className="font-semibold text-ink">Read in parts.</span>{" "}
-          {`On the whole text MuRIL said ${SENTIMENT_META[modelLabel].title} (${Math.round(result.confidence * 100)}%). Each part was also checked on its own, and they clearly point one way.`}
-        </motion.p>
-      )}
-      {fromWords && (
-        <motion.div
-          className="rounded-xl bg-page px-3.5 py-2.5 text-[0.95rem] text-ink-soft"
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-        >
-          <p>
-            <span className="font-semibold text-ink">Read with phrases.</span>{" "}
-            {`MuRIL said ${SENTIMENT_META[modelLabel].title} (${Math.round(result.confidence * 100)}%), but these review phrases clearly point the other way:`}
-          </p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {cues.map((cue) => (
-              <span
-                key={cue.word}
-                className={cn(
-                  "rounded-(--radius-chip) px-2 py-0.5 text-sm",
-                  PILL[cue.effect],
-                )}
-              >
-                {cue.word}
-              </span>
-            ))}
-          </div>
-        </motion.div>
-      )}
       {result.clauses && result.clauses.length > 1 && (
         <div>
           {result.mixed && mixedSummary(result.clauses) && (
@@ -517,15 +462,15 @@ function TextAnswer({ result }: { result: AnalyzeResult }) {
           <p className="mb-2 text-sm text-muted">Part by part</p>
           <ClauseList clauses={result.clauses} />
           <p className="mt-1.5 text-xs text-muted">
-            Part moods mix the model with a Hinglish review word list. The
-            highlighted words are the clues it found.
+            Part moods mix the model with a Hinglish review word list and only
+            explain the answer. The overall mood comes from the model.
           </p>
         </div>
       )}
       {result.words.length > 0 && (
         <div>
           <p className="mb-2 text-sm text-muted">Words behind the answer</p>
-          <WordChips words={result.words} label={modelLabel} />
+          <WordChips words={result.words} label={result.label} />
         </div>
       )}
       {result.languages && result.languages.length > 0 && (
@@ -541,7 +486,7 @@ function TextAnswer({ result }: { result: AnalyzeResult }) {
           <LanguageChips languages={result.languages} />
         </div>
       )}
-      {result.low_confidence && !fromParts && !fromWords && (
+      {result.low_confidence && (
         <motion.p
           className="flex gap-2 rounded-xl bg-amber-50 px-3.5 py-2.5 text-[0.95rem] text-amber-900"
           initial={{ opacity: 0, y: 6 }}

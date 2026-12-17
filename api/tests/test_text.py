@@ -5,8 +5,6 @@ from aspects import (
     analyze_clauses,
     detect_aspect,
     is_mixed,
-    overall_from_parts,
-    overall_from_words,
     split_clauses,
 )
 from langid import code_mixing_index, language_switches, strip_edges, tag_languages
@@ -144,19 +142,6 @@ def test_one_odd_part_is_not_a_mixed_review():
     parts = [{"label": "positive"}] + [{"label": "negative"}] * 8
     assert not is_mixed(parts)
     assert is_mixed([{"label": "positive"}, {"label": "negative"}])
-
-
-def test_parts_overrule_an_unsure_model():
-    parts = [{"label": "negative", "score": -0.6}] * 4
-    assert overall_from_parts(parts, "neutral", 0.52) == "negative"
-    assert overall_from_parts(parts, "positive", 0.95) is None
-
-
-def test_strong_phrases_overrule_on_a_one_part_text():
-    label, cues = overall_from_words("Isse better phone is price mein nahi milega, paisa vasool", "negative", -0.8)
-    assert label == "positive"
-    assert cues
-    assert overall_from_words("accha hai", "negative", -0.8) == (None, [])
 
 
 def test_code_mixing_index():

@@ -46,12 +46,6 @@ export interface ClauseSentiment {
 export interface AnalyzeResult {
   label: Sentiment;
 
-  model_label?: Sentiment;
-
-  overall_source?: "model" | "parts" | "words";
-
-  overall_cues?: Cue[];
-
   confidence: number;
   probabilities: Record<Sentiment, number>;
   low_confidence: boolean;
