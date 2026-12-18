@@ -13,6 +13,7 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from aspects import analyze_clauses, is_mixed
 from langid import code_mixing_index, language_switches, load_langid, tag_languages
+from lexicon import NEGATORS, lexicon_score
 from preprocess import clean_text
 
 MODEL_ID = os.environ.get("MODEL_ID", "dileepmali06/tonelens-muril-hinglish-sentiment-v2")
@@ -23,7 +24,11 @@ LABELS = ["negative", "neutral", "positive"]
 MAX_TOKENS = 128
 MAX_TEXT_CHARS = 1000
 MAX_BATCH_TEXTS = 200
-MAX_WORDS_EXPLAINED = 40
+MAX_WORDS_EXPLAINED = 20
+FILLERS = frozenset(
+    """hai hain ho tha thi the ka ki ke ko se mein me main aur bhi hi to toh ye yeh wo woh ek is
+    a an and are am was were of in it this that i my for on at be""".split()
+)
 BATCH_SIZE = 32
 LOW_CONFIDENCE = 0.50
 
@@ -89,6 +94,7 @@ class ClauseSentiment(BaseModel):
     score: float
     model_polarity: float
     cues: list[Cue]
+    from_context: bool
 
 
 class AnalyzeResponse(BaseModel):
@@ -152,14 +158,29 @@ def predict_proba(texts: list[str]) -> np.ndarray:
     return np.concatenate(outputs)
 
 
-def word_importance(cleaned: str, label_index: int) -> list[WordScore]:
-    words = cleaned.split()[:MAX_WORDS_EXPLAINED]
+def _bare(word: str) -> str:
+    return word.strip("!?.,")
+
+
+def pick_words(text: str, words: list[str]) -> list[str]:
+    clues = {w for cue in lexicon_score(text)[1] for w in cue["word"].split()} | NEGATORS
+    unique = list(dict.fromkeys(_bare(w) for w in words if _bare(w) and _bare(w) not in FILLERS))
+    unique.sort(key=lambda w: w not in clues)
+    return unique[:MAX_WORDS_EXPLAINED]
+
+
+def word_importance(text: str, cleaned: str, label_index: int) -> list[WordScore]:
+    words = cleaned.split()
     if len(words) == 1:
         return [WordScore(word=words[0], score=0.0)]
-    base = predict_proba([" ".join(words)])[0, label_index]
-    variants = [" ".join(words[:i] + words[i + 1 :]) for i in range(len(words))]
+    picked = pick_words(text, words)
+    if not picked:
+        return [WordScore(word=w, score=0.0) for w in words]
+    base = predict_proba([cleaned])[0, label_index]
+    variants = [" ".join(w for w in words if _bare(w) != target) or target for target in picked]
     drops = base - predict_proba(variants)[:, label_index]
-    return [WordScore(word=w, score=round(float(s), 4)) for w, s in zip(words, drops, strict=True)]
+    scores = dict(zip(picked, drops, strict=True))
+    return [WordScore(word=w, score=round(float(scores.get(_bare(w), 0.0)), 4)) for w in words]
 
 
 def elapsed_ms(started: float) -> int:
@@ -203,7 +224,7 @@ def analyze(request: AnalyzeRequest):
         probabilities={name: round(float(p), 4) for name, p in zip(labels, probs, strict=True)},
         low_confidence=bool(probs[index] < LOW_CONFIDENCE),
         cleaned_text=cleaned,
-        words=word_importance(cleaned, index) if request.explain else [],
+        words=word_importance(request.text, cleaned, index) if request.explain else [],
         languages=languages,
         cmi=code_mixing_index(lang_tags),
         switches=language_switches(lang_tags),
