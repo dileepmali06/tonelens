@@ -1,7 +1,7 @@
 export const LINKS = {
   github: "https://github.com/dileepmali06/tonelens",
   model:
-    "https://huggingface.co/dileepmali06/tonelens-muril-hinglish-sentiment-v2",
+    "https://huggingface.co/dileepmali06/tonelens-muril-hinglish-sentiment-v3",
   reviewTestSet: "https://huggingface.co/datasets/ai4bharat/IndicSentiment",
   dataset: "https://zenodo.org/records/3974927",
   linkedin: "https://www.linkedin.com/in/dileep-mali",
@@ -36,30 +36,58 @@ export const MODEL_SCORES = [
   { name: "Naive Bayes", score: 65.97, best: false },
 ] as const;
 
-export const V2_OVERALL = { v1: 46.3, v2: 73.1, tests: 9616, training: 42297 };
+export const MODEL_OVERALL = {
+  v1: 46.3,
+  latest: 74.6,
+  tests: 9616,
+  training: 70791,
+  tricky: 80.8,
+  trickyBefore: 61.7,
+};
 
-export const V2_RESULTS = [
+export const MODEL_RESULTS = [
   {
     name: "Unseen Hinglish reviews",
     source: "IndicSentiment",
     v1: 20.5,
     v2: 77.4,
+    v3: 78.4,
   },
   {
     name: "Unseen English reviews",
     source: "IndicSentiment",
     v1: 35.9,
     v2: 71.4,
+    v3: 84.6,
   },
   {
     name: "Hinglish product reviews",
     source: "IITP, in Roman letters",
     v1: 44.8,
     v2: 79.1,
+    v3: 76.8,
   },
-  { name: "Hindi product reviews", source: "IITP", v1: 55.3, v2: 80.1 },
-  { name: "English product reviews", source: "Amazon", v1: 46.3, v2: 68.8 },
-  { name: "Hinglish tweets", source: "SentiMix", v1: 68.6, v2: 69.0 },
+  {
+    name: "Hindi product reviews",
+    source: "IITP",
+    v1: 55.3,
+    v2: 80.1,
+    v3: 80.9,
+  },
+  {
+    name: "English product reviews",
+    source: "Amazon",
+    v1: 46.3,
+    v2: 68.8,
+    v3: 69.6,
+  },
+  {
+    name: "Hinglish tweets",
+    source: "SentiMix",
+    v1: 68.6,
+    v2: 69.1,
+    v3: 69.2,
+  },
 ] as const;
 
 export const USE_CASES = [
@@ -114,11 +142,11 @@ export const FAQS = [
   },
   {
     q: "Which AI model does ToneLens use?",
-    a: "A fine-tuned version of Google's MuRIL (Multilingual Representations for Indian Languages). It first beat five other models on 14,000 Hinglish tweets. The current version was then trained on 42,297 texts: tweets, Amazon reviews, and Hindi product and movie reviews with copies in Roman letters.",
+    a: "A fine-tuned version of Google's MuRIL (Multilingual Representations for Indian Languages). It first beat five other models on 14,000 Hinglish tweets. The current version learned from 70,791 texts: tweets, Amazon and Yelp reviews, Hindi product and movie reviews with copies in Roman letters, Hinglish YouTube comments, and examples of praise and complaints that use “nahi”.",
   },
   {
     q: "How accurate is it?",
-    a: "73.1% across 9,616 test texts from six kinds of reviews and tweets, up from 46.3% for the tweets-only model. On Hinglish reviews it never saw during training it gets 77.4% right. Sarcasm is still the hardest case, so ToneLens tells you when it is not sure.",
+    a: "74.6% across 9,616 test texts from six kinds of reviews and tweets, up from 46.3% for the tweets-only model. On Hinglish reviews it never saw during training it gets 78.4% right, and on tricky lines like “isse better nahi milega” 80.8%. Sarcasm is still the hardest case, so ToneLens tells you when it is not sure.",
   },
   {
     q: "What if a review praises one thing and complains about another?",

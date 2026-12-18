@@ -24,17 +24,19 @@ import { cn } from "@/lib/utils";
 
 export function LensPanel({
   turn,
+  isLatest = true,
   onTry,
   busy,
 }: {
   turn?: Turn;
+  isLatest?: boolean;
   onTry: (text: string) => void;
   busy: boolean;
 }) {
   const showing = turn?.status === "done" && turn.result ? turn : undefined;
   return (
     <aside
-      aria-label="Details of the latest answer"
+      aria-label="Details of the answer in view"
       className="hidden self-start lg:sticky lg:top-24 lg:block"
     >
       <div className="overflow-hidden rounded-[1.5rem] border border-line bg-white shadow-glass">
@@ -46,7 +48,11 @@ export function LensPanel({
               showing ? "bg-positive/10 text-positive" : "bg-page text-muted",
             )}
           >
-            {showing ? "Latest answer" : "Example"}
+            {showing
+              ? isLatest
+                ? "Latest answer"
+                : "Answer in view"
+              : "Example"}
           </span>
         </div>
         <AnimatePresence mode="wait" initial={false}>
@@ -180,7 +186,13 @@ function InspectorTitle({ children }: { children: React.ReactNode }) {
 }
 
 export function TextDetails({ result }: { result: AnalyzeResult }) {
-  const top = [...result.words]
+  const top = [
+    ...new Map(
+      result.words.map((w) => [w.word.replace(/[!?.,]+$/u, ""), w]),
+    ).entries(),
+  ]
+    .map(([word, w]) => ({ word, score: w.score }))
+    .filter((w) => w.score !== 0)
     .sort((a, b) => Math.abs(b.score) - Math.abs(a.score))
     .slice(0, 5);
   const peak = Math.abs(top[0]?.score ?? 0) || 1;
