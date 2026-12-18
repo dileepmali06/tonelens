@@ -34,7 +34,7 @@ const TECH: { name: string; role: string; icon: LucideIcon; stage: Stage }[] = [
     stage: "data",
   },
   {
-    name: "Amazon and IITP Reviews",
+    name: "Amazon, IITP and DynaSent",
     role: "Review Datasets",
     icon: Database,
     stage: "data",

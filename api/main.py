@@ -16,7 +16,7 @@ from langid import code_mixing_index, language_switches, load_langid, tag_langua
 from lexicon import NEGATORS, lexicon_score
 from preprocess import clean_text
 
-MODEL_ID = os.environ.get("MODEL_ID", "dileepmali06/tonelens-muril-hinglish-sentiment-v2")
+MODEL_ID = os.environ.get("MODEL_ID", "dileepmali06/tonelens-muril-hinglish-sentiment-v3")
 ALLOWED_ORIGINS = [
     origin.strip() for origin in os.environ.get("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if origin.strip()
 ]

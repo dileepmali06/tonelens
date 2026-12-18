@@ -64,7 +64,7 @@ export function Hero() {
             <span className="rounded-full bg-brand-50 px-2 py-0.5 font-mono text-xs font-medium text-brand-700">
               New
             </span>
-            New model, now trained on product reviews
+            New model, better at reviews that say “nahi”
             <ChevronRight
               className="size-4 text-muted transition-transform group-hover:translate-x-0.5"
               aria-hidden="true"

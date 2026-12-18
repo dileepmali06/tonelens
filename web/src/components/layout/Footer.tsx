@@ -8,8 +8,8 @@ import { LINKS, NAV_ITEMS } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const FACTS = [
-  { value: "73.1%", label: "Accuracy" },
-  { value: "42,297", label: "Training texts" },
+  { value: "74.6%", label: "Accuracy" },
+  { value: "70,791", label: "Training texts" },
   { value: "3", label: "Moods" },
 ];
 

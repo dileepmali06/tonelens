@@ -47,7 +47,7 @@ ruff check . && ruff format --check .
 
 | Variable | Default |
 | --- | --- |
-| `MODEL_ID` | `dileepmali06/tonelens-muril-hinglish-sentiment-v2` |
+| `MODEL_ID` | `dileepmali06/tonelens-muril-hinglish-sentiment-v3` |
 | `ALLOWED_ORIGINS` | `http://localhost:3000` (comma-separated list of sites allowed to call the API) |
 
 ## Deploy (Azure App Service, Linux, Python 3.11)

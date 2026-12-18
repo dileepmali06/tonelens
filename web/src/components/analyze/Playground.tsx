@@ -108,6 +108,32 @@ export function Playground() {
 
   const busy = turns.some((t) => t.status === "thinking");
   const latest = [...turns].reverse().find((t) => t.status === "done");
+  const [viewed, setViewed] = useState<{ id: number; latestId?: number }>();
+  const viewedTurn =
+    viewed && viewed.latestId === latest?.id
+      ? turns.find((t) => t.id === viewed.id && t.status === "done")
+      : undefined;
+  const shown = viewedTurn ?? latest;
+  const latestId = latest?.id;
+
+  useEffect(() => {
+    const thread = threadRef.current;
+    if (!thread || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.find((e) => e.isIntersecting);
+        const id = Number(hit?.target.getAttribute("data-turn-id"));
+        if (hit && Number.isFinite(id)) {
+          setViewed({ id, latestId });
+        }
+      },
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    thread
+      .querySelectorAll("[data-turn-id]")
+      .forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [turns, latestId]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -356,11 +382,9 @@ export function Playground() {
               />
             ) : (
               turns.map((turn) => (
-                <TurnView
-                  key={turn.id}
-                  turn={turn}
-                  onRetry={() => retry(turn)}
-                />
+                <div key={turn.id} data-turn-id={turn.id}>
+                  <TurnView turn={turn} onRetry={() => retry(turn)} />
+                </div>
               ))
             )}
             <div ref={endRef} className="scroll-mb-72 lg:scroll-mb-52" />
@@ -386,7 +410,8 @@ export function Playground() {
         </div>
 
         <LensPanel
-          turn={latest}
+          turn={shown}
+          isLatest={shown === latest}
           onTry={(e) => void sendText(e, false)}
           busy={busy}
         />

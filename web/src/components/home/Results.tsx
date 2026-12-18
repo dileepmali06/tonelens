@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { Assemble, AssembleItem, Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { MODEL_SCORES, V2_OVERALL, V2_RESULTS } from "@/lib/site";
+import { MODEL_OVERALL, MODEL_RESULTS, MODEL_SCORES } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 type Family = "classic" | "deep" | "transformer";
@@ -34,19 +34,19 @@ const MODELS = [...MODEL_SCORES].sort((a, b) => a.score - b.score);
 
 const STATS = [
   {
-    value: `${V2_OVERALL.v2}%`,
+    value: `${MODEL_OVERALL.latest}%`,
     label: "Accuracy",
-    text: `on ${V2_OVERALL.tests.toLocaleString("en-IN")} test texts, up from ${V2_OVERALL.v1}%`,
+    text: `on ${MODEL_OVERALL.tests.toLocaleString("en-IN")} test texts, up from ${MODEL_OVERALL.v1}%`,
   },
   {
-    value: "77.4%",
-    label: "On Reviews It Never Saw",
-    text: "Hinglish product reviews kept out of training",
+    value: `${MODEL_OVERALL.tricky}%`,
+    label: "On Tricky Lines",
+    text: `praise or complaints with “nahi”, up from ${MODEL_OVERALL.trickyBefore}%`,
   },
   {
-    value: V2_OVERALL.training.toLocaleString("en-IN"),
+    value: MODEL_OVERALL.training.toLocaleString("en-IN"),
     label: "Training Texts",
-    text: "tweets, Amazon reviews and Hindi reviews",
+    text: "tweets, shop and Yelp reviews, YouTube comments",
   },
 ];
 
@@ -58,7 +58,7 @@ export function Results() {
       <SectionHeading
         eyebrow="Results"
         title="Six Models Tested. Then the Winner Learned Reviews."
-        description="First, six models learned from the same 14,000 tweets and MuRIL came out on top. Tweets alone were not enough for shopping reviews, so MuRIL was trained again on reviews too."
+        description="First, six models learned from the same 14,000 tweets and MuRIL came out on top. Tweets alone were not enough for shopping reviews, so MuRIL was trained again on reviews, then on trickier ones."
       />
 
       <Reveal>
@@ -126,29 +126,24 @@ function ReviewGains() {
             Step 2: Teaching It Reviews
           </h3>
           <p className="text-sm text-muted">
-            Accuracy on each test set, before and after training on reviews.
+            Accuracy on each test set as the model learned from more reviews.
           </p>
         </div>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-          <li className="flex items-center gap-1.5">
-            <span
-              className="size-2.5 rounded-full bg-ink/25"
-              aria-hidden="true"
-            />
-            Tweets only (v1)
-          </li>
-          <li className="flex items-center gap-1.5">
-            <span
-              className="size-2.5 rounded-full bg-brand-600"
-              aria-hidden="true"
-            />
-            Tweets and reviews (v2)
-          </li>
+          {VERSIONS.map((v) => (
+            <li key={v.key} className="flex items-center gap-1.5">
+              <span
+                className={cn("size-2.5 rounded-full", v.bar)}
+                aria-hidden="true"
+              />
+              {v.label}
+            </li>
+          ))}
         </ul>
       </div>
 
       <ul className="mt-6 grid gap-x-10 gap-y-5 lg:grid-cols-2">
-        {V2_RESULTS.map((row, i) => (
+        {MODEL_RESULTS.map((row, i) => (
           <li
             key={row.name}
             className="grid gap-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:items-center sm:gap-4"
@@ -158,8 +153,16 @@ function ReviewGains() {
               <p className="text-sm text-muted">{row.source}</p>
             </div>
             <div className="grid gap-1.5">
-              <GainBar value={row.v1} index={i} muted />
-              <GainBar value={row.v2} index={i} />
+              {VERSIONS.map((v, step) => (
+                <GainBar
+                  key={v.key}
+                  value={row[v.key]}
+                  index={i}
+                  step={step}
+                  bar={v.bar}
+                  strong={v.key === "v3"}
+                />
+              ))}
             </div>
           </li>
         ))}
@@ -168,30 +171,37 @@ function ReviewGains() {
   );
 }
 
+const VERSIONS = [
+  { key: "v1", label: "Tweets only (v1)", bar: "bg-ink/25" },
+  { key: "v2", label: "Plus reviews (v2)", bar: "bg-brand-300" },
+  { key: "v3", label: "Plus tricky reviews (v3)", bar: "bg-brand-600" },
+] as const;
+
 function GainBar({
   value,
   index,
-  muted = false,
+  step,
+  bar,
+  strong,
 }: {
   value: number;
   index: number;
-  muted?: boolean;
+  step: number;
+  bar: string;
+  strong: boolean;
 }) {
   const reduce = useReducedMotion();
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_3.25rem] items-center gap-3">
       <span className="h-2 overflow-hidden rounded-full bg-gray-100">
         <motion.span
-          className={cn(
-            "block h-full rounded-full",
-            muted ? "bg-ink/25" : "bg-brand-600",
-          )}
+          className={cn("block h-full rounded-full", bar)}
           initial={reduce ? false : { width: 0 }}
           whileInView={{ width: `${value}%` }}
           viewport={{ once: false, amount: 0.6 }}
           transition={{
             duration: 0.9,
-            delay: 0.2 + index * 0.08 + (muted ? 0 : 0.15),
+            delay: 0.2 + index * 0.08 + step * 0.15,
             ease: EASE,
           }}
           style={reduce ? { width: `${value}%` } : undefined}
@@ -200,7 +210,7 @@ function GainBar({
       <span
         className={cn(
           "text-right text-sm tabular-nums",
-          muted ? "text-muted" : "font-semibold text-ink",
+          strong ? "font-semibold text-ink" : "text-muted",
         )}
       >
         {value.toFixed(1)}%
