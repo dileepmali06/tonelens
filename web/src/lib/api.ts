@@ -41,6 +41,8 @@ export interface ClauseSentiment {
 
   model_polarity: number;
   cues: Cue[];
+
+  from_context?: boolean;
 }
 
 export interface AnalyzeResult {

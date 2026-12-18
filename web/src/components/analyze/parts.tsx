@@ -324,7 +324,10 @@ export function ClauseList({ clauses }: { clauses: ClauseSentiment[] }) {
           transition={{ delay: 0.2 + i * 0.1, duration: 0.35, ease: EASE }}
         >
           <span
-            className="mt-1.5 size-2.5 shrink-0 rounded-full"
+            className={cn(
+              "mt-1.5 size-2.5 shrink-0 rounded-full",
+              clause.from_context && "opacity-40",
+            )}
             style={{ background: `var(--color-${clause.label})` }}
             aria-hidden="true"
           />
@@ -348,15 +351,29 @@ export function ClauseList({ clauses }: { clauses: ClauseSentiment[] }) {
                 ))}
               </p>
             )}
-          </div>
-          <span
-            className={cn(
-              "shrink-0 rounded-full px-2.5 py-0.5 text-sm font-medium",
-              PILL[clause.label],
+            {clause.from_context && (
+              <p className="mt-1 text-xs text-muted">
+                No clue words here, so it follows the rest of the review.
+              </p>
             )}
-          >
-            {SENTIMENT_META[clause.label].title}
-          </span>
+          </div>
+          {clause.from_context && clause.label !== "neutral" ? (
+            <span
+              className="shrink-0 rounded-full border border-dashed border-current/40 bg-white px-2.5 py-0.5 text-sm font-medium"
+              style={{ color: `var(--color-${clause.label})` }}
+            >
+              Leans {SENTIMENT_META[clause.label].title.toLowerCase()}
+            </span>
+          ) : (
+            <span
+              className={cn(
+                "shrink-0 rounded-full px-2.5 py-0.5 text-sm font-medium",
+                PILL[clause.label],
+              )}
+            >
+              {SENTIMENT_META[clause.label].title}
+            </span>
+          )}
         </motion.li>
       ))}
     </ul>

@@ -37,6 +37,7 @@ import {
   type AnalyzeResult,
   type BatchResult,
   SENTIMENT_META,
+  type Sentiment,
 } from "@/lib/api";
 import { EXAMPLES } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -417,7 +418,25 @@ export function TurnView({
   );
 }
 
+const OPPOSITE: Partial<Record<Sentiment, Sentiment>> = {
+  positive: "negative",
+  negative: "positive",
+};
+
+function partsDisagree(result: AnalyzeResult) {
+  const opposite = OPPOSITE[result.label];
+  const clued = (result.clauses ?? []).filter(
+    (c) => !c.from_context && c.label !== "neutral",
+  );
+  return (
+    opposite !== undefined &&
+    clued.length > 0 &&
+    clued.every((c) => c.label === opposite)
+  );
+}
+
 function TextAnswer({ result }: { result: AnalyzeResult }) {
+  const disagree = partsDisagree(result);
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <div className="flex items-center gap-4">
@@ -486,7 +505,7 @@ function TextAnswer({ result }: { result: AnalyzeResult }) {
           <LanguageChips languages={result.languages} />
         </div>
       )}
-      {result.low_confidence && (
+      {(disagree || result.low_confidence) && (
         <motion.p
           className="flex gap-2 rounded-xl bg-amber-50 px-3.5 py-2.5 text-[0.95rem] text-amber-900"
           initial={{ opacity: 0, y: 6 }}
@@ -497,8 +516,9 @@ function TextAnswer({ result }: { result: AnalyzeResult }) {
             className="mt-0.5 size-4 shrink-0"
             aria-hidden="true"
           />
-          Low confidence. It may be mixed, sarcastic or neutral, so a person
-          should check it.
+          {disagree
+            ? `The parts point the other way. The model reads the whole text as ${SENTIMENT_META[result.label].title.toLowerCase()}, but the parts with clue words read ${SENTIMENT_META[OPPOSITE[result.label] ?? result.label].title.toLowerCase()}, so a person should check it.`
+            : "Low confidence. It may be mixed, sarcastic or neutral, so a person should check it."}
         </motion.p>
       )}
       <MobileDetails>

@@ -106,6 +106,7 @@ def analyze_clauses(text: str, clean, predict, labels: list[str], overall_polari
                 "score": round(score, 4),
                 "model_polarity": round(model_polarity, 4),
                 "cues": cues,
+                "from_context": not cues,
             }
         )
     return results
