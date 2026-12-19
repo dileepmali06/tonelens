@@ -151,6 +151,13 @@ PHRASES: dict[str, float] = {
     "behtar options": -2.5, "behtar option": -2.5, "isse better": -2.5, "isse accha": -2, "isse achha": -2,
     "isse acha": -2, "dusra le lo": -2.5, "doosra le lo": -2.5, "kuch aur le lo": -2.5,
     "isse better nahi": 2.5, "better option nahi": 2, "better options nahi": 2, "isse accha nahi": 2,
+    "sasta maal": -2.5, "saste maal": -2.5, "sasta samaan": -2.5, "sasta saman": -2.5, "local maal": -2,
+    "third class": -2.5, "3rd class": -2.5, "thard class": -2.5, "second class": -2,
+    "original ke naam pe": -3, "original ke naam par": -3, "asli ke naam pe": -3, "asli ke naam par": -3,
+    "ek star bhi nahi": -3, "ek star bhi dene ka mann nahi": -3, "star bhi dene layak nahi": -3,
+    "time pass kar rahe": -2.5, "time pass kar raha": -2.5, "time pass karte": -2,
+    "usse bilkul alag": -2.5, "dikhaya usse alag": -2.5,
+    "karne nahi aa raha": -2.5, "karne nahi aaya": -2.5, "lene nahi aa raha": -2.5, "lene nahi aaya": -2.5,
 }
 # fmt: on
 
