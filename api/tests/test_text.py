@@ -168,3 +168,26 @@ def test_strip_edges(word, core):
 
 def test_strip_edges_is_fast_on_long_punctuation():
     assert strip_edges("!" * 50_000 + "a" + "!" * 50_000) == "a"
+
+
+@pytest.mark.parametrize(
+    ("text", "phrase"),
+    [
+        ("Jo photo mein dikhaya hai usse alag aur sasta maal bheja hai", "sasta maal"),
+        ("Ekdum third-class product hai", "third class"),
+        ("Original ke naam pe ekdum duplicate maal", "original ke naam pe"),
+        ("Ek star bhi dene ka mann nahi hai", "ek star bhi dene ka mann nahi"),
+        ("ek star bhi nahi diya", "ek star bhi nahi"),
+        ("Customer care wale bas time pass kar rahe hain", "time pass kar rahe"),
+        ("koi pickup karne nahi aa raha", "karne nahi aa raha"),
+    ],
+)
+def test_complaint_phrases(text, phrase):
+    score, cues = lexicon_score(text)
+    assert score < 0
+    assert {"word": phrase, "effect": "negative"} in cues
+
+
+@pytest.mark.parametrize("text", ["price mein sasta hai", "sasta aur accha phone hai", "original product mila"])
+def test_cheap_and_original_still_praise_on_their_own(text):
+    assert lexicon_score(text)[0] > 0
