@@ -1,3 +1,5 @@
+from typing import cast
+
 import numpy as np
 import pytest
 
@@ -38,7 +40,7 @@ def test_clean_text_can_be_empty(raw):
 
 
 def test_clean_text_rejects_non_strings():
-    assert clean_text(None) == ""  # type: ignore[arg-type]
+    assert clean_text(cast(str, None)) == ""
 
 
 @pytest.mark.parametrize(

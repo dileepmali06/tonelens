@@ -13,7 +13,6 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer
 from preprocess import clean_text
 
 MODEL_ID = os.environ.get("MODEL_ID", "dileepmali06/tonelens-muril-hinglish-sentiment")
-# The model is loaded in bfloat16, which halves its memory use with the same predictions.
 LABELS = ["negative", "neutral", "positive"]
 LABEL_STYLE = {
     "negative": {"title": "Negative", "color": "#c93a3b", "soft": "#fbe4e4"},
@@ -61,7 +60,7 @@ def load_model():
     model = AutoModelForSequenceClassification.from_pretrained(MODEL_ID, dtype=torch.bfloat16).eval()
     id2label = model.config.id2label
     names = [str(id2label[i]).lower() for i in range(len(id2label))]
-    if names != LABELS:  # models saved without label names fall back to the training order
+    if names != LABELS:
         names = LABELS
     return tokenizer, model, names
 
